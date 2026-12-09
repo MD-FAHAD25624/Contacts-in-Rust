@@ -99,7 +99,8 @@ fn read_yes_no(prompt: &str) -> bool {
 fn save_contacts(contacts: &HashMap<String, String>) {
     // A HashMap has no fixed order, so sort the names to keep the file tidy
     let mut names: Vec<&String> = contacts.keys().collect();
-    names.sort_by_key(|n| n.to_lowercase());     let mut lines: Vec<String> = Vec::new();
+    names.sort_by_key(|n| n.to_lowercase());     
+    let mut lines: Vec<String> = Vec::new();
     for name in names {
         lines.push(format!("{}{}{}", name, DELIM, contacts[name]));
     }
