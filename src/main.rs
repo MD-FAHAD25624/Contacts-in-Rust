@@ -92,16 +92,6 @@ fn read_yes_no(prompt: &str) -> bool {
         }
     }
 }
-
-// -------------------------------------------------------
-// HELPERS
-// -------------------------------------------------------
-
-// Asks for a name (never empty).
-fn read_name(prompt: &str) -> String {
-    read_nonempty(prompt)
-}
-
 // -------------------------------------------------------
 // FILE HELPERS
 // Each line holds one contact: name|number
@@ -109,13 +99,10 @@ fn read_name(prompt: &str) -> String {
 fn save_contacts(contacts: &HashMap<String, String>) {
     // A HashMap has no fixed order, so sort the names to keep the file tidy
     let mut names: Vec<&String> = contacts.keys().collect();
-    names.sort();
-
-    let mut lines: Vec<String> = Vec::new();
+    names.sort_by_key(|n| n.to_lowercase());     let mut lines: Vec<String> = Vec::new();
     for name in names {
         lines.push(format!("{}{}{}", name, DELIM, contacts[name]));
     }
-
     let mut content = lines.join("\n");
     if !content.is_empty() {
         content.push('\n');
@@ -167,7 +154,7 @@ fn show_all_contacts(contacts: &HashMap<String, String>) {
 
     println!("\n--- All Contacts ---");
     let mut sorted: Vec<_> = contacts.iter().collect();
-    sorted.sort();
+    sorted.sort_by_key(|(k, _)| k.to_lowercase());    
 
     for (i, (name, number)) in sorted.iter().enumerate() {
         println!("{}. {} --> {}", i + 1, name, number);
@@ -177,7 +164,7 @@ fn show_all_contacts(contacts: &HashMap<String, String>) {
 fn add_contact(contacts: &mut HashMap<String, String>) {
     show_all_contacts(contacts);
 
-    let name = read_name("Enter the contact's name:");
+    let name = read_nonempty("Enter the contact's name:");
     let needle = name.to_lowercase();
 
     let key = if let Some(existing) = contacts.keys().find(|k| k.to_lowercase() == needle) {
@@ -195,10 +182,10 @@ fn add_contact(contacts: &mut HashMap<String, String>) {
     };
 
     let number = read_phone_number("Enter the phone number:");
-    contacts.insert(key, number);
+    contacts.insert(key.clone(), number);
     save_contacts(contacts);
 
-    println!("Contact '{}' saved successfully!", name);
+    println!("Contact '{}' saved successfully!", key);
 }
 
 fn search_contact(contacts: &HashMap<String, String>) {
